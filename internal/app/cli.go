@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -43,6 +44,7 @@ type cliParser struct {
 	insecure    bool
 	all         bool
 	interactive bool
+	timeout     time.Duration
 	parsed      RunOptions
 }
 
@@ -152,6 +154,7 @@ func newCLIParser(stdout, stderr io.Writer, runner func(context.Context, RunOpti
 	flags.BoolVarP(&parser.insecure, "insecure", "k", false, "skip TLS verification")
 	flags.BoolVarP(&parser.all, "all", "a", false, "execute all requests in the .http file")
 	flags.BoolVarP(&parser.interactive, "interactive", "i", false, "interactively choose requests to execute")
+	flags.DurationVarP(&parser.timeout, "timeout", "t", 0, "request timeout (e.g. 30s, 5m)")
 
 	parser.cmd = cmd
 	return parser
@@ -199,6 +202,7 @@ func (p *cliParser) buildOptions(args []string) (RunOptions, error) {
 		NoColor:            p.noColor,
 		SelfSignedCertFile: p.selfSigned,
 		Insecure:           p.insecure,
+		Timeout:            p.timeout,
 	}, nil
 }
 
@@ -249,9 +253,13 @@ func run(ctx context.Context, options RunOptions, stdout, stderr io.Writer) erro
 		return err
 	}
 
-	timeout, err := parseTimeout(cfg.Timeout)
-	if err != nil {
-		return err
+	timeout := options.Timeout
+	if timeout == 0 {
+		var err error
+		timeout, err = parseTimeout(cfg.Timeout)
+		if err != nil {
+			return err
+		}
 	}
 	logLevel := cfg.LogLevel
 	if options.LogLevel != "" {

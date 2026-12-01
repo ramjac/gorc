@@ -91,6 +91,7 @@ If no file is specified and the current directory contains exactly one `.http` f
 - `--no-color`, `-C` disable colored output
 - `--self-signed-cert`, `-s` trust a specific self-signed server certificate
 - `--insecure`, `-k` skip TLS verification
+- `--timeout`, `-t` request timeout (e.g. `30s`); overrides the config `timeout` value
 - `--version` print the gorc version and exit
 
 By default, `gorc` uses color for HTTP responses and diagnostic logging. Use `--no-color` or config `no_color: true` to disable it.
@@ -276,6 +277,5 @@ Example:
 Features that are not yet implemented:
 
 - CLI-level auth (for example an `--auth` flag). Auth can currently be configured only in the config file or with a per-request `# @auth` directive; the merge plumbing already has a CLI tier (`RunOptions.SelectedAuth`, merged between config and request level), but no flag exposes it.
-- A `--timeout` flag. The request timeout can currently be set only via the config file (`timeout`), defaulting to `30s`.
 - Proxy support for HTTP/3. An explicit proxy on an HTTP/3 request is rejected.
 - `https://` (CONNECT-over-TLS) proxies for strict HTTP/2. Only plain `http://` proxies are supported for HTTP/2.

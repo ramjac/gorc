@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRunDefaultLoggingIsSilent(t *testing.T) {
@@ -515,6 +516,26 @@ func TestParseRunOptionsSupportsNoColorFlag(t *testing.T) {
 	}
 	if !options.NoColor {
 		t.Fatal("expected --no-color to disable color")
+	}
+}
+
+func TestParseRunOptionsSupportsTimeoutFlag(t *testing.T) {
+	t.Parallel()
+
+	options, err := parseRunOptions([]string{"--timeout", "45s", "requests.http"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if options.Timeout != 45*time.Second {
+		t.Fatalf("expected --timeout 45s, got %v", options.Timeout)
+	}
+
+	short, err := parseRunOptions([]string{"-t", "5m", "requests.http"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if short.Timeout != 5*time.Minute {
+		t.Fatalf("expected -t 5m, got %v", short.Timeout)
 	}
 }
 
